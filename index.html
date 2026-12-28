@@ -457,10 +457,39 @@
         const STORAGE_KEY = 'sop_swab_combi_tetra_v5';
         const PHOTO_STORAGE_KEY = 'sop_swab_photos_multi_v3';
 
+        const FOLDER_PHOTOS = {
+            'CMB-01': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.37 (1).jpeg'],
+            'CMB-02': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.38.jpeg'],
+            'CMB-03': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.38 (2).jpeg'],
+            'CMB-04': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.38 (2).jpeg'],
+            'CMB-05': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.38 (1).jpeg'],
+            'CMB-07': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.40 (1).jpeg'],
+            'CMB-08': ['Combi/Real/WhatsApp Image 2026-12-25 at 02.47.40.jpeg'],
+            'TTR-01': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.35.52.jpeg'],
+            'TTR-08': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.35.57.jpeg'],
+            'TTR-09': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.35.57 (1).jpeg'],
+            'TTR-13': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.36.00 (1).jpeg'],
+            'TTR-14': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.36.00.jpeg'],
+            'TTR-17': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.36.02 (1).jpeg'],
+            'TTR-18': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.36.02.jpeg'],
+            'TTR-19': ['Tetra/real/WhatsApp Image 2026-12-29 at 00.36.03.jpeg']
+        };
+
+        function mergeFolderPhotos(savedPhotos) {
+            const merged = JSON.parse(JSON.stringify(savedPhotos || {}));
+            Object.entries(FOLDER_PHOTOS).forEach(([itemId, paths]) => {
+                if (!Array.isArray(merged[itemId])) merged[itemId] = [];
+                paths.forEach(path => {
+                    if (!merged[itemId].includes(path)) merged[itemId].push(path);
+                });
+            });
+            return merged;
+        }
+
         let state = {
             machine: 'combi',
             checked: loadJSON(STORAGE_KEY, { combi: {}, tetra: {} }),
-            photos: loadPhotos(),
+            photos: mergeFolderPhotos(loadPhotos()),
             posterUrls: {
                 combi: 'Combi.jpg',
                 tetra_atas: 'Tetra1.jpg',
