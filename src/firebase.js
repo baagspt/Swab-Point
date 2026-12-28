@@ -42,16 +42,26 @@ async function getPhotoDocument(itemId) {
 
 async function uploadPhoto(itemId, file) {
   await ready;
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const path = `realPhotos/${itemId}/${Date.now()}-${safeName}`;
-  const fileRef = ref(storage, path);
-  await uploadBytes(fileRef, file, { contentType: file.type || 'image/jpeg' });
-  const url = await getDownloadURL(fileRef);
-  const current = await getPhotoDocument(itemId);
-  const urls = [...(current.urls || []), url];
-  const paths = [...(current.paths || []), path];
-  await setDoc(doc(db, 'realPhotos', itemId), { urls, paths, updatedAt: new Date() });
-  return { url, path };
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `realPhotos/${itemId}/${Date.now()}-${safeName}`;
+    const fileRef = ref(storage, path);
+    await uploadBytes(fileRef, file, { contentType: file.type || 'image/jpeg' });
+    const url = await getDownloadURL(fileRef);
+    const current = await getPhotoDocument(itemId);
+    const urls = [...(current.urls || []), url];
+    const paths = [...(current.paths || []), path];
+    await setDoc(doc(db, 'realPhotos', itemId), { urls, paths, updatedAt: new Date() });
+    return { url, path };
+  } catch (error) {
+    const details = [
+      error?.code,
+      error?.customData?.serverResponse,
+      error?.message
+    ].filter(Boolean).join(' | ');
+    console.error('Firebase photo upload failed', error);
+    throw new Error(details || 'Gagal mengunggah foto ke Firebase.');
+  }
 }
 
 async function deletePhoto(itemId, index) {
