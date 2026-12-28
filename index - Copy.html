@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan SOP Swab - Mesin Combi & Tetra</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        poster: {
+                            bg: '#eef4f9',
+                            navy: '#0f3a60',
+                            navydark: '#082f49',
+                            border: '#1c5385',
+                            green: '#16a34a',
+                            mint: '#dcfce7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #eef4f9;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+        .tech-grid-bg {
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(to right, rgba(15, 58, 96, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 58, 96, 0.06) 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+        .poster-card {
+            border: 2px solid #1c5385;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(8, 47, 73, 0.07);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .poster-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(8, 47, 73, 0.12);
+        }
+        .poster-card.is-done {
+            border-color: #16a34a;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.16);
+        }
+        .poster-pill-header {
+            background: linear-gradient(135deg, #0f3a60 0%, #1c5385 100%);
+            color: #ffffff;
+            border-radius: 12px 12px 12px 0;
+        }
+        .poster-card.is-done .poster-pill-header {
+            background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+        }
+        .swab-badge-green {
+            background-color: #16a34a;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Utama Biru Navy (Bersih: Hanya Judul & Toggle Mesin) -->
+    <header class="bg-gradient-to-r from-[#082f49] via-[#0f3a60] to-[#1c5385] text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shrink-0">
+                        <i class="fa-solid fa-vial-circle-check text-xl text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight uppercase">Panduan SOP Swab — Combi &amp; Tetra</h1>
+                    </div>
+                </div>
+
+                <!-- Toggle Mesin -->
+                <div class="bg-[#082f49]/70 p-1 rounded-xl grid grid-cols-2 gap-1 border border-white/15 w-full md:w-auto md:min-w-[320px] shrink-0">
+                    <button id="tabCombi" type="button" class="machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#0f3a60] shadow-sm">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span>Mesin Combi</span>
+                        <span id="badgeCombi" class="text-[11px] px-2 py-0.5 rounded-full bg-[#eef4f9] text-[#0f3a60] font-extrabold">0/13</span>
+                    </button>
+                    <button id="tabTetra" type="button" class="machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-sky-100 hover:bg-white/10">
+                        <i class="fa-solid fa-cubes"></i>
+                        <span>Mesin Tetra</span>
+                        <span id="badgeTetra" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-white font-extrabold">0/21</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+        <!-- Wadah Konten Utama (Poster Grid) - DI ATAS -->
+        <section id="contentArea" class="space-y-8">
+            <!-- Dirender via JS -->
+        </section>
+
+        <!-- Ringkasan Progres - DI BAWAH -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#0f3a60]" id="progressMachineLabel">Progres Swab — Mesin Combi (SIG Combibloc)</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
+                        <span id="completedCount" class="text-emerald-600">0</span> dari <span id="totalCount">13</span> titik swab selesai
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="progressPercent" class="text-sm font-extrabold text-[#0f3a60] bg-[#eef4f9] border border-slate-300/70 px-3 py-1.5 rounded-xl">0%</span>
+                    <button id="btnResetChecklist" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Checklist</span>
+                    </button>
+                </div>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-[#0f3a60] via-[#1c5385] to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div id="completeBanner" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-center gap-2.5 font-medium">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
+                <span><strong>Selesai semua!</strong> Seluruh titik swab pada mesin ini telah diambil. Segera simpan tabung sampel ke dalam coolbox (2°C – 8°C).</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notifikasi -->
+    <div id="copyToast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700">
+        <i class="fa-solid fa-check-circle text-emerald-400 text-base"></i>
+        <span id="copyToastText">Berhasil!</span>
+    </div>
+
+    <!-- Modal Detail Titik Swab -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl modal-animate overflow-hidden">
+            <div class="bg-[#0f3a60] text-white px-5 py-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p id="detailModalBadge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Tabung</p>
+                    <h3 id="detailModalTitle" class="text-base font-extrabold truncate">Detail Titik Swab</h3>
+                </div>
+                <button id="btnCloseDetailModal" type="button" class="w-9 h-9 rounded-xl hover:bg-white/15 flex items-center justify-center shrink-0 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="detailModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- Diisi dinamis -->
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button id="btnCloseDetailFooter" type="button" class="px-5 py-2 rounded-xl bg-[#0f3a60] hover:bg-[#082f49] text-white text-xs sm:text-sm font-bold transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset Checklist -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl modal-animate overflow-hidden p-5 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">Reset Checklist?</h3>
+            <p class="text-sm text-slate-500 mt-1" id="resetModalDesc">Semua tanda selesai pada mesin yang sedang dipilih akan dikosongkan.</p>
+            <div class="mt-5 grid grid-cols-2 gap-2.5">
+                <button id="btnCancelReset" type="button" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition">
+                    Batal
+                </button>
+                <button id="btnConfirmReset" type="button" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lightbox / Zoom Foto -->
+    <div id="lightboxModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl modal-animate overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-[#082f49] text-white flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p id="lightboxBadge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Zoom Gambar</p>
+                    <h3 id="lightboxTitle" class="text-sm sm:text-base font-bold truncate">Detail Titik Swab</h3>
+                </div>
+                <button id="btnCloseLightbox" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="lightboxContent" class="p-4 sm:p-6 bg-slate-100 overflow-auto flex flex-col items-center justify-center min-h-[260px] gap-4">
+                <!-- Diisi dinamis -->
+            </div>
+            <div class="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-500">
+                <span id="lightboxCaption"><i class="fa-solid fa-magnifying-glass text-[#0f3a60] mr-1"></i>Tampilan penuh gambar panduan/foto real.</span>
+                <button id="btnCloseLightboxFooter" type="button" class="px-4 py-1.5 rounded-lg bg-[#0f3a60] hover:bg-[#082f49] text-white font-semibold transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI 4 FILE POSTER ASLI & GAMBAR INDIVIDUAL PER TITIK
+        // ============================================================
+        const POSTER_FILES = {
+            combi: {
+                key: 'combi',
+                title: 'Poster Mesin Combi (SIG Combibloc)',
+                filename: 'Combi.jpg',
+                candidates: ['Combi.jpg', 'Combi.jpeg', 'Combi.png']
+            },
+            tetra_atas: {
+                key: 'tetra_atas',
+                title: 'Poster Mesin Tetra — Bagian Atas (9 Titik)',
+                filename: 'Tetra1.jpg',
+                candidates: ['Tetra1.jpg', 'Tetra1.jpeg', 'Tetra1.png']
+            },
+            tetra_bawah: {
+                key: 'tetra_bawah',
+                title: 'Poster Mesin Tetra — Bagian Bawah (7 Titik)',
+                filename: 'Tetra2.jpg',
+                candidates: ['Tetra2.jpg', 'Tetra2.jpeg', 'Tetra2.png']
+            },
+            tetra_lfp: {
+                key: 'tetra_lfp',
+                title: 'Poster Mesin Tetra — Lower Filling Pipe (5 Titik)',
+                filename: 'Tetra3.jpg',
+                candidates: ['Tetra3.jpg', 'Tetra3.jpeg', 'Tetra3.png']
+            }
+        };
+
+        const IMAGE_EXTS = ['.jpg', '.jpeg', '.png'];
+
+        // Fallback onerror berurutan .jpg -> .jpeg -> .png untuk gambar individual
+        window.handleItemImgError = function (el, basePath) {
+            const nextIdx = Number(el.dataset.extIdx || '0') + 1;
+            if (nextIdx < IMAGE_EXTS.length) {
+                el.dataset.extIdx = String(nextIdx);
+                el.src = basePath + IMAGE_EXTS[nextIdx];
+            } else {
+                el.onerror = null;
+            }
+        };
+
+        // Helper pembuat rect cropping grid (disimpan untuk kompatibilitas)
+        function gridRect(col, row, cols, rows, areaTop, areaBottom, padX = 0.012, padY = 0.015) {
+            const cellW = (1 - padX * 2) / cols;
+            const cellH = (areaBottom - areaTop) / rows;
+            return {
+                x: padX + col * cellW,
+                y: areaTop + row * cellH + padY * 0.25,
+                w: cellW - 0.006,
+                h: cellH - padY * 0.5
+            };
+        }
+
+        // Data Lengkap Mesin Combi (13 Titik) & Mesin Tetra (21 Titik)
+        const SWAB_DATA = {
+            combi: {
+                name: 'Mesin Combi (SIG Combibloc)',
+                items: [
+                    {
+                        num: 1, id: 'CMB-01', tubeLabel: 'Mandr', name: 'Mandrel (Mandr)', pillName: 'Mandrel',
+                        section: 'Mesin Combi', swabType: 'Surface Swab / Sponge Swab Steril',
+                        frequency: 'Setelah CIP & Sebelum Start-up', limit: '< 10 CFU / 25 cm² (TPC) | Negatif Coliform',
+                        imageBase: 'Combi/01_Mandrel_Mandr',
+                        steps: [
+                            'Pastikan roda mandrel berhenti aman (mode service/LOTO) dan sudah dingin.',
+                            'Gunakan sarung tangan nitril steril yang disemprot alkohol 70%.',
+                            'Usap permukaan ujung dan sisi mandrel tempat karton membentuk lipatan bawah pola zig-zag 45°.',
+                            'Masukkan swab ke tabung steril dan beri label "Mandr".'
+                        ]
+                    },
+                    {
+                        num: 2, id: 'CMB-02', tubeLabel: 'PFS', name: 'Pre Folding Station (PFS)', pillName: 'Pre Folding Station',
+                        section: 'Mesin Combi', swabType: 'Cotton Swab / Surface Swab Steril',
+                        frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 10 CFU / 25 cm² (TPC) | Negatif Yeast & Mold',
+                        imageBase: 'Combi/02_Pre_Folding_Station_PFS',
+                        steps: [
+                            'Buka pelindung area pre-folding station secara hati-hati.',
+                            'Usap permukaan guide rail dan rol pembentuk pra-lipatan karton secara zig-zag.',
+                            'Perhatikan celah sambungan mekanis tempat debu karton menumpuk.',
+                            'Masukkan swab ke tabung media dan beri label "PFS".'
+                        ]
+                    },
+                    {
+                        num: 3, id: 'CMB-03', tubeLabel: 'Sono', name: 'Sonotrode (Sono)', pillName: 'Sonotrode',
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Lembut)',
+                        frequency: 'Harian (Sebelum Start-up)', limit: '< 10 CFU / 25 cm² (TPC) | Negatif Coliform',
+                        imageBase: 'Combi/03_Sonotrode_Sono',
+                        steps: [
+                            'Pastikan generator ultrasonic OFF/LOTO dan permukaan sonotrode sudah dingin.',
+                            'Usap ujung permukaan kerja (horn/sonotrode tip) secara lembut sudut 45°.',
+                            'Pastikan tidak ada residu produk atau plastik kemasan menempel.',
+                            'Masukkan swab ke tabung media dan beri label "Sono".'
+                        ]
+                    },
+                    {
+                        num: 4, id: 'CMB-04', tubeLabel: 'AA', name: 'Anvil Arm (AA)', pillName: 'Anvil Arm',
+                        section: 'Mesin Combi', swabType: 'Sponge Swab / Surface Swab Steril',
+                        frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 10 CFU / 25 cm² (TPC) | Negatif Yeast & Mold',
+                        imageBase: 'Combi/04_Anvil_Arm_AA',
+                        steps: [
+                            'Pastikan lengan mekanis anvil dalam posisi terkunci aman.',
+                            'Usap area lengan anvil di sekitar dudukan anvil dengan pola menyilang.',
+                            'Gunakan tekanan sedang seluas ±25 cm².',
+                            'Masukkan swab ke tabung/kantong steril dengan label "AA".'
+                        ]
+                    },
+                    {
+                        num: 5, id: 'CMB-05', tubeLabel: 'Anv', name: 'Anvil (Anv)', pillName: 'Anvil',
+                        section: 'Mesin Combi', swabType: 'Cotton Swab / Surface Swab Steril',
+                        frequency: 'Harian (Sebelum Start-up)', limit: '< 10 CFU / 25 cm² (TPC) | Negatif Coliform',
+                        imageBase: 'Combi/05_Anvil_Anv',
+                        steps: [
+                            'Pastikan unit sealing tidak aktif dan suhu anvil sudah dingin (< 40°C).',
+                            'Usap permukaan datar penahan segel (anvil face) dengan gerakan zig-zag.',
+                            'Putar batang kapas selama pengusapan agar seluruh sisi terpapar.',
+                            'Masukkan ke tabung media dan tulis label "Anv".'
+                        ]
+                    },
+                    {
+                        num: 6, id: 'CMB-06', tubeLabel: 'SI', name: 'Steam Injection (SI)', pillName: 'Steam Injection',
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril',
+                        frequency: 'Setelah CIP/SIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Yeast & Mold',
+                        imageBase: 'Combi/06_Steam_Injection_SI',
+                        steps: [
+                            'Pastikan katup steam tertutup penuh dan pipa injeksi sudah dingin setelah SIP.',
+                            'Usap bibir nosel dan bagian dalam ujung saluran injeksi uap memutar 360°.',
+                            'Jaga sterilitas ujung kapas tanpa menyentuh rangka luar.',
+                            'Tutup rapat tabung media dan tulis kode tabung "SI".'
+                        ]
+                    },
+                    {
+                        num: 7, id: 'CMB-07', tubeLabel: 'SC', name: 'Swivel Coupling (SC)', pillName: 'Swivel Coupling',
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Tangkai Kecil)',
+                        frequency: 'Mingguan / Post-Maintenance', limit: '< 5 CFU / swab (TPC) | Negatif Patogen',
+                        imageBase: 'Combi/07_Swivel_Coupling_SC',
+                        steps: [
+                            'Pastikan tekanan udara/uap H₂O₂ telah dirilis dan suhu aman.',
+                            'Usap area sambungan putar (swivel joint) dan seal luar memutar 360°.',
+                            'Hindari menyentuhkan tangkai swab ke dinding rangka luar mesin.',
+                            'Segera tutup rapat tabung media dan beri label "SC".'
+                        ]
+                    },
+                    // 8 - 13. Nozzle A & B
+                    {
+                        num: 8, id: 'CMB-08', tubeLabel: 'N1 A', name: 'Nozzle A (Line 1)', pillName: 'Nozzle A', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Masukkan ujung cotton swab steril ke lubang bagian dalam Nozzle A1.', 'Putar swab 360° selama 10–15 detik.', 'Masukkan ke tabung media dan beri label "N1 A".']
+                    },
+                    {
+                        num: 9, id: 'CMB-09', tubeLabel: 'N2 A', name: 'Nozzle A (Line 2)', pillName: 'Nozzle A', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Gunakan swab steril baru untuk jalur Nozzle A2.', 'Lakukan rotasi 360° pada dinding dalam dan bibir ujung pengisian.', 'Simpan dalam tabung media dengan label "N2 A".']
+                    },
+                    {
+                        num: 10, id: 'CMB-10', tubeLabel: 'N3 A', name: 'Nozzle A (Line 3)', pillName: 'Nozzle A', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Usap bagian dalam ujung Nozzle A3 dan area bibir pengeluaran produk 360°.', 'Pastikan tidak ada tetesan air bilasan CIP tertinggal.', 'Masukkan ke tabung media dengan label "N3 A".']
+                    },
+                    {
+                        num: 11, id: 'CMB-11', tubeLabel: 'N4 A', name: 'Nozzle B (Line 1)', pillName: 'Nozzle B', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Beralih ke sisi Jalur B (Nozzle B1) dengan teknik aseptik.', 'Putar swab 360° di dalam dan bibir luar ujung nozzle.', 'Masukkan ke tabung media dengan label "N4 A".']
+                    },
+                    {
+                        num: 12, id: 'CMB-12', tubeLabel: 'N5 A', name: 'Nozzle B (Line 2)', pillName: 'Nozzle B', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Usap bagian dalam lubang dan ujung Nozzle B2 dengan rotasi 360°.', 'Hindari kontak tangkai swab dengan komponen non-produk.', 'Segel tutup tabung dan tulis label "N5 A".']
+                    },
+                    {
+                        num: 13, id: 'CMB-13', tubeLabel: 'N6 A', name: 'Nozzle B (Line 3)', pillName: 'Nozzle B', nozzleGroup: true,
+                        section: 'Mesin Combi', swabType: 'Cotton Swab Steril (Neutralizer)',
+                        frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab) TPC, Coliform, Yeast & Mold',
+                        imageBase: 'Combi/08_Nozzle_A_and_B',
+                        steps: ['Usap permukaan dalam dan bibir luar ujung Nozzle B3 memutar 360°.', 'Beri label "N6 A" lalu simpan seluruh sampel ke coolbox (2°C – 8°C).']
+                    }
+                ]
+            },
+            tetra: {
+                name: 'Mesin Tetra (Tetra Pak)',
+                items: [
+                    // BAGIAN ATAS (9 TITIK)
+                    { num: 1, id: 'TTR-01', tubeLabel: 'HI', name: 'Housing HI', pillName: 'Housing HI', section: 'Bagian Atas', swabType: 'Cotton Swab / Surface Swab', frequency: 'Setelah CIP & Sebelum Start-up', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/1_Housing_HI', steps: ['Pastikan mesin berhenti aman (LOTO) dan sudah dingin.', 'Usap permukaan housing dan sambungan pipa pola zig-zag.', 'Masukkan ke tabung steril dan beri label "HI".'] },
+                    { num: 2, id: 'TTR-02', tubeLabel: 'IUFP', name: 'Inlet Upper Filling Pipe', pillName: 'Inlet Upper Filling Pipe', section: 'Bagian Atas', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/2_Inlet_Upper_Filling_Pipe', steps: ['Buka sambungan inlet upper filling pipe secara aseptik.', 'Usap bagian dalam bibir sambungan pipa memutar 360°.', 'Masukkan ke tabung media dan beri label "IUFP".'] },
+                    { num: 3, id: 'TTR-03', tubeLabel: 'ORV', name: 'Outlet Regulating Valve', pillName: 'Outlet Regulating Valve', section: 'Bagian Atas', swabType: 'Cotton Swab Steril', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/3_Outlet_Regulating_Valve', steps: ['Pastikan katup aman dan tidak bertekanan.', 'Usap area sambungan outlet valve sudut 45°.', 'Simpan dalam tabung media dengan label "ORV".'] },
+                    { num: 4, id: 'TTR-04', tubeLabel: 'DAC', name: 'Dinding Aseptic Chamber', pillName: 'Dinding Aseptic Chamber', section: 'Bagian Atas', swabType: 'Sponge Swab / Surface Swab', frequency: 'Mingguan / Post-Maintenance', limit: '< 5 CFU / 100 cm²', imageBase: 'Tetra/4_Dinding_Aseptic_Chamber', steps: ['Pastikan tidak ada uap H₂O₂ tersisa di dalam chamber.', 'Usap dinding stainless bagian dalam pola zig-zag.', 'Masukkan ke kantong/tabung steril berlabel "DAC".'] },
+                    { num: 5, id: 'TTR-05', tubeLabel: 'RC', name: 'Roller Chamber', pillName: 'Roller Chamber', section: 'Bagian Atas', swabType: 'Surface Swab (Neutralizer)', frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/5_Roller_Chamber', steps: ['Pastikan roller berhenti penuh dan bebas uap kimia.', 'Usap permukaan roller dan area dudukannya secara merata.', 'Simpan swab berlabel "RC".'] },
+                    { num: 6, id: 'TTR-06', tubeLabel: 'PJP', name: 'Pipa Jalur Produk', pillName: 'Pipa Jalur Produk', section: 'Bagian Atas', swabType: 'Cotton Swab / Surface Swab', frequency: 'Setelah CIP & Sebelum Produksi', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/6_Pipa_Jalur_Produk', steps: ['Akses area pipa jalur produk bagian atas.', 'Usap permukaan pipa jalur produk dan sambungan klem.', 'Masukkan ke tabung steril berlabel "PJP".'] },
+                    { num: 7, id: 'TTR-07', tubeLabel: 'PPA', name: 'Pipa Produk Atas', pillName: 'Pipa Produk Atas', section: 'Bagian Atas', swabType: 'Cotton Swab Steril', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/7_Pipa_Produk_Atas', steps: ['Pastikan sambungan pipa atas dingin dan kering.', 'Usap bagian leher dan klem pipa produk atas 360°.', 'Masukkan ke tabung media berlabel "PPA".'] },
+                    { num: 8, id: 'TTR-08', tubeLabel: 'CR', name: 'Calender Roller', pillName: 'Calender Roller', section: 'Bagian Atas', swabType: 'Surface Swab / Sponge Swab', frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/8_Calender_Roller', steps: ['Pastikan calender roller dalam kondisi diam.', 'Usap permukaan silinder roller tempat kertas melintas.', 'Simpan swab berlabel "CR".'] },
+                    { num: 9, id: 'TTR-09', tubeLabel: 'PR', name: 'Pendulum Roller', pillName: 'Pendulum Roller', section: 'Bagian Atas', swabType: 'Surface Swab / Sponge Swab', frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/9_Pendulum_Roller', steps: ['Pastikan mekanisme pendulum roller terkunci aman.', 'Usap sepanjang permukaan rol biru (pendulum roller).', 'Simpan swab berlabel "PR".'] },
+
+                    // BAGIAN BAWAH (7 TITIK)
+                    { num: 10, id: 'TTR-10', tubeLabel: 'OUFP', name: 'Outlet Upper Filling Pipe', pillName: 'Outlet Upper Filling Pipe', section: 'Bagian Bawah', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/10_Outlet_Upper_Filling_Pipe', steps: ['Akses bagian bawah outlet upper filling pipe.', 'Usap ujung pipa dan celah seal memutar 360°.', 'Tutup rapat tabung berlabel "OUFP".'] },
+                    { num: 11, id: 'TTR-11', tubeLabel: 'DJ', name: 'Dolly', pillName: 'Dolly (Jaw)', section: 'Bagian Bawah', swabType: 'Cotton Swab / Surface Swab', frequency: 'Harian (Sebelum Start-up)', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/11_Dolly', steps: ['Pastikan jaw/dolly terbuka aman (LOTO) dan dingin.', 'Usap permukaan bantalan dolly jaw secara zig-zag.', 'Simpan swab berlabel "DJ".'] },
+                    { num: 12, id: 'TTR-12', tubeLabel: 'IND', name: 'Inductor', pillName: 'Inductor', section: 'Bagian Bawah', swabType: 'Cotton Swab Steril', frequency: 'Harian (Sebelum Start-up)', limit: '< 10 CFU / 25 cm² (TPC)', imageBase: 'Tetra/12_Inductor', steps: ['Pastikan pemanas induksi OFF dan suhu aman (< 40°C).', 'Usap permukaan kerja inductor secara lembut.', 'Simpan swab berlabel "IND".'] },
+                    { num: 13, id: 'TTR-13', tubeLabel: 'DC', name: 'Drop Chute', pillName: 'Drop Chute', section: 'Bagian Bawah', swabType: 'Surface Swab / Sponge Swab', frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 50 CFU / 100 cm²', imageBase: 'Tetra/13_Drop_Chute', steps: ['Akses permukaan dalam jalur luncur (drop chute).', 'Usap dinding dalam chute yang bersentuhan dengan kemasan.', 'Masukkan ke tabung/kantong steril berlabel "DC".'] },
+                    { num: 14, id: 'TTR-14', tubeLabel: 'CIFF', name: 'Conveyor Infeed Final Folder', pillName: 'Conveyor Infeed', section: 'Bagian Bawah', swabType: 'Sponge Swab / Surface Swab', frequency: 'Dua Mingguan (Monitoring)', limit: '< 100 CFU / 100 cm²', imageBase: 'Tetra/14_Conveyor_Infeed_Final_Folder', steps: ['Pilih titik representatif pada belt conveyor infeed.', 'Usap area ±100 cm² horizontal dan vertikal.', 'Simpan dalam kantong steril berlabel "CIFF".'] },
+                    { num: 15, id: 'TTR-15', tubeLabel: 'FF', name: 'Final Folder', pillName: 'Final Folder', section: 'Bagian Bawah', swabType: 'Sponge Swab / Surface Swab', frequency: 'Mingguan / Verifikasi Sanitasi', limit: '< 100 CFU / 100 cm²', imageBase: 'Tetra/15_Final_Folder', steps: ['Pastikan unit final folder berhenti aman.', 'Usap guide rail dan plat pelipat akhir kemasan.', 'Simpan swab berlabel "FF".'] },
+                    { num: 16, id: 'TTR-16', tubeLabel: 'CWP', name: 'Conveyor Waste Product', pillName: 'Conveyor Waste', section: 'Bagian Bawah', swabType: 'Sponge Swab', frequency: 'Dua Mingguan (Monitoring)', limit: '< 100 CFU / 100 cm²', imageBase: 'Tetra/16_Conveyor_Waste_Product', steps: ['Tentukan area belt conveyor pembuangan (waste).', 'Usap area ±100 cm² menyilang dengan tekanan sedang.', 'Simpan dalam kantong steril berlabel "CWP".'] },
+
+                    // LOWER FILLING PIPE (5 TITIK)
+                    { num: 17, id: 'TTR-17', tubeLabel: 'PP', name: 'Pressure Plunger', pillName: 'Pressure Plunger', section: 'Lower Filling Pipe', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/17_Pressure_Plunger', steps: ['Siapkan komponen Pressure Plunger steril.', 'Usap permukaan sambungan, alur, dan sisi luar 360°.', 'Simpan ke tabung media berlabel "PP".'] },
+                    { num: 18, id: 'TTR-18', tubeLabel: 'FLT', name: 'Float', pillName: 'Float', section: 'Lower Filling Pipe', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/18_Float', steps: ['Pegang batang penyangga dengan sarung tangan steril.', 'Usap sekeliling badan float (pelampung) sudut 45°.', 'Simpan ke tabung media berlabel "FLT".'] },
+                    { num: 19, id: 'TTR-19', tubeLabel: 'OR', name: 'O-Ring Lower Filling Pipe', pillName: 'O-Ring', section: 'Lower Filling Pipe', swabType: 'Cotton Swab Steril (Tangkai Kecil)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/19_O-Ring_Lower_Filling_Pipe', steps: ['Buka sambungan untuk mengakses O-Ring.', 'Usap seluruh lingkaran permukaan O-Ring dan dudukannya.', 'Simpan ke tabung media berlabel "OR".'] },
+                    { num: 20, id: 'TTR-20', tubeLabel: 'ILFP', name: 'Inlet Lower Filling Pipe', pillName: 'Inlet Lower Filling Pipe', section: 'Lower Filling Pipe', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/20_Inlet_Lower_Filling_Pipe', steps: ['Masukkan swab steril ke dinding dalam inlet.', 'Putar swab 360° selama 10–15 detik.', 'Simpan ke tabung media berlabel "ILFP".'] },
+                    { num: 21, id: 'TTR-21', tubeLabel: 'OLFP', name: 'Outlet Lower Filling Pipe', pillName: 'Outlet Lower Filling Pipe', section: 'Lower Filling Pipe', swabType: 'Cotton Swab Steril (Neutralizer)', frequency: 'Setelah CIP & Sebelum Produksi', limit: 'Negatif (0 CFU/swab)', imageBase: 'Tetra/21_Outlet_Lower_Filling_Pipe', steps: ['Usap ujung luar dan bibir dalam outlet 360°.', 'Simpan berlabel "OLFP" lalu masukkan ke coolbox (2–8°C).'] }
+                ]
+            }
+        };
+
+        // ============================================================
+        // STATE APLIKASI & PENYIMPANAN LOKAL
+        // ============================================================
+        const STORAGE_KEY = 'sop_swab_combi_tetra_v5';
+        const PHOTO_STORAGE_KEY = 'sop_swab_photos_multi_v3';
+
+        let state = {
+            machine: 'combi',
+            checked: loadJSON(STORAGE_KEY, { combi: {}, tetra: {} }),
+            photos: loadPhotos(),
+            posterUrls: {
+                combi: 'Combi.jpg',
+                tetra_atas: 'Tetra1.jpg',
+                tetra_bawah: 'Tetra2.jpg',
+                tetra_lfp: 'Tetra3.jpg'
+            }
+        };
+
+        function loadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+        function saveCheckedState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checked)); } catch (e) {}
+        }
+        function loadPhotos() {
+            const parsed = loadJSON(PHOTO_STORAGE_KEY, {});
+            Object.keys(parsed).forEach(k => {
+                if (typeof parsed[k] === 'string') parsed[k] = [parsed[k]];
+            });
+            return parsed;
+        }
+        function savePhotosState() {
+            try {
+                localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(state.photos));
+                return true;
+            } catch (e) {
+                showToast('Memori browser penuh! Hapus beberapa foto lama terlebih dahulu.', true);
+                return false;
+            }
+        }
+
+        // Kompresi foto real sebelum disimpan ke localStorage
+        function compressImageFile(file, maxWidth = 860, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Format gambar tidak valid.'));
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================================
+        // LOADER POSTER LANGSUNG (TANPA CANVAS / BEBAS CORS file://)
+        // ============================================================
+        function loadPosterWithCandidates(poster, index = 0) {
+            const list = poster.candidates || [poster.filename];
+            if (index >= list.length) return;
+            const src = list[index];
+            const img = new Image();
+            img.onload = () => {
+                state.posterUrls[poster.key] = src;
+                renderContent();
+            };
+            img.onerror = () => {
+                loadPosterWithCandidates(poster, index + 1);
+            };
+            img.src = src;
+        }
+
+        function preloadAllPosters() {
+            Object.values(POSTER_FILES).forEach(p => loadPosterWithCandidates(p, 0));
+        }
+
+        // Helper CSS crop tanpa HTML5 Canvas agar tidak terkena blokir CORS di file://
+        function getPosterCropStyle(cropConfig) {
+            if (!cropConfig || !cropConfig.rect) return '';
+            const src = state.posterUrls[cropConfig.poster] || POSTER_FILES[cropConfig.poster]?.filename || '';
+            const { x, y, w, h } = cropConfig.rect;
+            const bgSizeX = (100 / w).toFixed(2);
+            const bgSizeY = (100 / h).toFixed(2);
+            const posX = (w >= 1 ? 0 : (x / (1 - w)) * 100).toFixed(2);
+            const posY = (h >= 1 ? 0 : (y / (1 - h)) * 100).toFixed(2);
+            return `background-image: url('${src}'); background-size: ${bgSizeX}% ${bgSizeY}%; background-position: ${posX}% ${posY}%; background-repeat: no-repeat;`;
+        }
+
+        // Fallback onerror berurutan .jpg -> .jpeg -> .png untuk elemen <img>
+        window.handlePosterImgError = function (el, posterKey) {
+            const p = POSTER_FILES[posterKey];
+            if (!p || !p.candidates) return;
+            const nextIdx = Number(el.dataset.candIdx || '0') + 1;
+            if (nextIdx < p.candidates.length) {
+                el.dataset.candIdx = String(nextIdx);
+                el.src = p.candidates[nextIdx];
+            } else {
+                el.onerror = null;
+            }
+        };
+
+        // ============================================================
+        // REFERENSI DOM
+        // ============================================================
+        const tabCombi = document.getElementById('tabCombi');
+        const tabTetra = document.getElementById('tabTetra');
+        const badgeCombi = document.getElementById('badgeCombi');
+        const badgeTetra = document.getElementById('badgeTetra');
+        const progressMachineLabel = document.getElementById('progressMachineLabel');
+        const completedCount = document.getElementById('completedCount');
+        const totalCount = document.getElementById('totalCount');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressBar = document.getElementById('progressBar');
+        const completeBanner = document.getElementById('completeBanner');
+        const contentArea = document.getElementById('contentArea');
+
+        const detailModal = document.getElementById('detailModal');
+        const detailModalBadge = document.getElementById('detailModalBadge');
+        const detailModalTitle = document.getElementById('detailModalTitle');
+        const detailModalBody = document.getElementById('detailModalBody');
+
+        const resetModal = document.getElementById('resetModal');
+        const lightboxModal = document.getElementById('lightboxModal');
+        const lightboxContent = document.getElementById('lightboxContent');
+        const lightboxTitle = document.getElementById('lightboxTitle');
+        const lightboxBadge = document.getElementById('lightboxBadge');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+
+        // ============================================================
+        // UTILITAS UI
+        // ============================================================
+        let toastTimeout = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('copyToast');
+            document.getElementById('copyToastText').textContent = message;
+            toast.querySelector('i').className = isError
+                ? 'fa-solid fa-triangle-exclamation text-rose-400 text-base'
+                : 'fa-solid fa-check-circle text-emerald-400 text-base';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function copyTubeLabel(labelText) {
+            const el = document.createElement('input');
+            el.value = labelText;
+            document.body.appendChild(el);
+            el.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(el);
+            showToast(`Label tabung "${labelText}" berhasil disalin!`);
+        }
+
+        function toggleCheck(itemId, isChecked) {
+            if (!state.checked[state.machine]) state.checked[state.machine] = {};
+            state.checked[state.machine][itemId] = isChecked;
+            saveCheckedState();
+            updateHeaderAndProgress();
+            renderContent();
+        }
+
+        async function handlePhotoUpload(itemId, files, label, onDone) {
+            const arr = Array.from(files || []);
+            if (arr.length === 0) return;
+            if (!Array.isArray(state.photos[itemId])) state.photos[itemId] = [];
+            let count = 0;
+            for (const f of arr) {
+                try {
+                    const dataUrl = await compressImageFile(f);
+                    state.photos[itemId].push(dataUrl);
+                    count++;
+                } catch (err) {
+                    showToast(err.message || 'Gagal memproses foto.', true);
+                }
+            }
+            if (count > 0 && savePhotosState()) {
+                showToast(`${count} foto real "${label}" tersimpan!`);
+                renderContent();
+                if (typeof onDone === 'function') onDone();
+            }
+        }
+
+        function removePhotoAtIndex(itemId, idx, label, onDone) {
+            if (!Array.isArray(state.photos[itemId])) return;
+            state.photos[itemId].splice(idx, 1);
+            if (state.photos[itemId].length === 0) delete state.photos[itemId];
+            savePhotosState();
+            showToast(`Foto "${label}" dihapus.`);
+            renderContent();
+            if (typeof onDone === 'function') onDone();
+        }
+
+        function openLightbox(item, src, captionText, deleteIdx = null, imageBase = null) {
+            lightboxBadge.textContent = `Tabung: ${item.tubeLabel} • ${item.section}`;
+            lightboxTitle.textContent = `${item.num}. ${item.name}`;
+            lightboxCaption.textContent = captionText;
+
+            const onErrAttr = imageBase ? `data-ext-idx="0" onerror="handleItemImgError(this, '${imageBase}')"` : '';
+            lightboxContent.innerHTML = `
+                <img src="${src}" ${onErrAttr} alt="${item.name}" class="max-h-[62vh] w-auto rounded-xl shadow-md object-contain">
+                ${deleteIdx !== null ? `
+                    <button type="button" id="lbDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                        <i class="fa-regular fa-trash-can mr-1.5"></i>Hapus Foto Ini
+                    </button>
+                ` : ''}
+            `;
+            if (deleteIdx !== null) {
+                document.getElementById('lbDeleteBtn').addEventListener('click', () => {
+                    removePhotoAtIndex(item.id, deleteIdx, item.tubeLabel, () => {
+                        if (!detailModal.classList.contains('hidden')) openDetailModal(item);
+                    });
+                    closeLightbox();
+                });
+            }
+            lightboxModal.classList.remove('hidden');
+            lightboxModal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.add('hidden');
+            lightboxModal.classList.remove('flex');
+        }
+
+        // Modal Detail SOP & Galeri Foto Real
+        function openDetailModal(item) {
+            const photos = Array.isArray(state.photos[item.id]) ? state.photos[item.id] : [];
+
+            detailModalBadge.textContent = `Tabung: ${item.tubeLabel} • ${item.section}`;
+            detailModalTitle.textContent = `${item.num}. ${item.name}`;
+
+            detailModalBody.innerHTML = `
+                <div class="p-3 rounded-xl bg-[#eef4f9] border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-[#0f3a60]">Kode Tabung</p>
+                    <p class="text-sm font-extrabold text-slate-800 mt-0.5">${item.tubeLabel}</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h4 class="text-xs font-bold uppercase text-[#0f3a60]"><i class="fa-solid fa-camera mr-1.5"></i>Galeri Foto Real (${photos.length})</h4>
+                        <div>
+                            <input type="file" accept="image/*" capture="environment" multiple id="dm-up-${item.id}" class="hidden">
+                            <label for="dm-up-${item.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f3a60] hover:bg-[#082f49] text-white text-xs font-bold cursor-pointer transition">
+                                <i class="fa-solid fa-plus"></i>Tambah Foto Real
+                            </label>
+                        </div>
+                    </div>
+                    ${photos.length > 0 ? `
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                            ${photos.map((src, idx) => `
+                                <div class="relative rounded-lg overflow-hidden border border-slate-200">
+                                    <img src="${src}" class="w-full h-24 object-cover cursor-zoom-in dm-thumb" data-idx="${idx}">
+                                    <button type="button" data-idx="${idx}" class="dm-del absolute top-1 right-1 w-6 h-6 rounded-md bg-rose-600 text-white text-[11px] flex items-center justify-center shadow">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="text-xs text-slate-400 italic">Belum ada foto real lapangan untuk titik ini.</p>`}
+                </div>
+            `;
+
+            detailModalBody.querySelector(`#dm-up-${item.id}`).addEventListener('change', (e) => {
+                handlePhotoUpload(item.id, e.target.files, item.tubeLabel, () => openDetailModal(item));
+                e.target.value = '';
+            });
+            detailModalBody.querySelectorAll('.dm-thumb').forEach(img => {
+                img.addEventListener('click', () => {
+                    const idx = Number(img.dataset.idx);
+                    openLightbox(item, photos[idx], `Foto real #${idx + 1} untuk ${item.name}.`, idx);
+                });
+            });
+            detailModalBody.querySelectorAll('.dm-del').forEach(btn => {
+                btn.addEventListener('click', () => removePhotoAtIndex(item.id, Number(btn.dataset.idx), item.tubeLabel, () => openDetailModal(item)));
+            });
+
+            detailModal.classList.remove('hidden');
+            detailModal.classList.add('flex');
+        }
+
+        // Modal Galeri 4 Poster Asli
+        function renderPosterModalContent() {
+            const p = POSTER_FILES[state.activePosterTab];
+            document.querySelectorAll('.poster-tab-btn').forEach(btn => {
+                const active = btn.dataset.posterKey === state.activePosterTab;
+                btn.className = active
+                    ? 'poster-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f3a60] text-white shadow-sm transition'
+                    : 'poster-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-200 border border-slate-200 transition';
+            });
+
+            const src = state.posterDataUrls[p.key] || (state.posterImages[p.key] ? state.posterImages[p.key].src : null);
+            if (src) {
+                posterModalImg.src = src;
+                posterModalImg.classList.remove('hidden');
+                posterModalEmpty.classList.add('hidden');
+            } else {
+                posterModalImg.classList.add('hidden');
+                posterModalEmpty.classList.remove('hidden');
+                posterModalFilename.textContent = `File: ${p.filename}`;
+            }
+        }
+
+        function openPosterModal(defaultKey = null) {
+            if (defaultKey) state.activePosterTab = defaultKey;
+            else state.activePosterTab = state.machine === 'combi' ? 'combi' : 'tetra_atas';
+            renderPosterModalContent();
+            posterModal.classList.remove('hidden');
+            posterModal.classList.add('flex');
+        }
+
+        // ============================================================
+        // RENDER HEADER, FILTER, DAN POSTER GRID
+        // ============================================================
+        function updateHeaderAndProgress() {
+            if (state.machine === 'combi') {
+                tabCombi.className = 'machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#0f3a60] shadow-sm';
+                badgeCombi.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#eef4f9] text-[#0f3a60] font-extrabold';
+                tabTetra.className = 'machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-sky-100 hover:bg-white/10';
+                badgeTetra.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-white font-extrabold';
+            } else {
+                tabTetra.className = 'machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#0f3a60] shadow-sm';
+                badgeTetra.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#eef4f9] text-[#0f3a60] font-extrabold';
+                tabCombi.className = 'machine-tab flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-sky-100 hover:bg-white/10';
+                badgeCombi.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-white font-extrabold';
+            }
+
+            const cTotal = SWAB_DATA.combi.items.length;
+            const cDone = SWAB_DATA.combi.items.filter(i => state.checked.combi?.[i.id]).length;
+            const tTotal = SWAB_DATA.tetra.items.length;
+            const tDone = SWAB_DATA.tetra.items.filter(i => state.checked.tetra?.[i.id]).length;
+
+            badgeCombi.textContent = `${cDone}/${cTotal}`;
+            badgeTetra.textContent = `${tDone}/${tTotal}`;
+
+            const curTotal = state.machine === 'combi' ? cTotal : tTotal;
+            const curDone = state.machine === 'combi' ? cDone : tDone;
+            const pct = curTotal > 0 ? Math.round((curDone / curTotal) * 100) : 0;
+
+            progressMachineLabel.textContent = `Progres Swab — ${SWAB_DATA[state.machine].name}`;
+            completedCount.textContent = curDone;
+            totalCount.textContent = curTotal;
+            progressPercent.textContent = `${pct}%`;
+            progressBar.style.width = `${pct}%`;
+            completeBanner.classList.toggle('hidden', !(curDone === curTotal && curTotal > 0));
+        }
+
+        function createPosterCard(item) {
+            const isChecked = Boolean(state.checked[state.machine]?.[item.id]);
+            const photos = Array.isArray(state.photos[item.id]) ? state.photos[item.id] : [];
+            const itemImgSrc = `${item.imageBase}.jpg`;
+
+            const card = document.createElement('div');
+            card.className = `poster-card flex flex-col overflow-hidden ${isChecked ? 'is-done' : ''}`;
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2 pr-2.5">
+                    <div class="poster-pill-header px-3 py-1.5 font-extrabold text-xs leading-snug max-w-[82%] shadow-sm">
+                        ${item.num}. ${item.name}
+                    </div>
+                    <label class="mt-1.5 cursor-pointer shrink-0" title="Tandai selesai">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} class="sr-only card-chk">
+                        <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center transition ${
+                            isChecked ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-white border-slate-300 hover:border-[#0f3a60] text-transparent'
+                        }"><i class="fa-solid fa-check text-[11px]"></i></span>
+                    </label>
+                </div>
+
+                <div class="px-2.5 pt-2.5 pb-1.5 flex flex-wrap items-center gap-1.5">
+                    <span class="swab-badge-green text-[10px] font-extrabold px-2 py-0.5 rounded-md">Titik Swab:</span>
+                    <span class="bg-white border border-slate-300 text-slate-800 text-[10.5px] font-bold px-2 py-0.5 rounded-md">${item.pillName}</span>
+                    <button type="button" class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#eef4f9] hover:bg-sky-100 text-[#0f3a60] border border-slate-300 copy-btn" title="Salin label tabung">
+                        <i class="fa-regular fa-copy mr-0.5"></i>${item.tubeLabel}
+                    </button>
+                </div>
+
+                <div class="relative mx-2.5 rounded-xl border border-slate-200 overflow-hidden tech-grid-bg cursor-zoom-in img-area h-36 sm:h-44 flex items-center justify-center bg-white">
+                    <img src="${itemImgSrc}" data-ext-idx="0" onerror="handleItemImgError(this, '${item.imageBase}')" alt="${item.name}" class="w-full h-full object-contain p-1">
+                    ${photos.length > 0
+                        ? `<span class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9.5px] font-bold px-2 py-0.5 rounded-full shadow"><i class="fa-solid fa-camera mr-1"></i>${photos.length} Foto Real</span>`
+                        : ''
+                    }
+                </div>
+
+                <div class="p-2.5 mt-auto flex items-center gap-1.5">
+                    <button type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-[#0f3a60] hover:bg-[#082f49] text-white text-[11px] font-bold transition btn-detail">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Foto Real / SOP</span>
+                    </button>
+                </div>
+            `;
+
+            card.querySelector('.card-chk').addEventListener('change', (e) => toggleCheck(item.id, e.target.checked));
+            card.querySelector('.copy-btn').addEventListener('click', (e) => { e.stopPropagation(); copyTubeLabel(item.tubeLabel); });
+            card.querySelector('.btn-detail').addEventListener('click', () => openDetailModal(item));
+            card.querySelector('.img-area').addEventListener('click', (e) => {
+                const imgEl = e.currentTarget.querySelector('img');
+                openLightbox(item, imgEl?.currentSrc || itemImgSrc, `Gambar panduan titik swab: ${item.name}.`, null, item.imageBase);
+            });
+            return card;
+        }
+
+        function createNozzleGroupCard(nozzleItems) {
+            const allDone = nozzleItems.every(i => state.checked.combi?.[i.id]);
+            const doneCount = nozzleItems.filter(i => state.checked.combi?.[i.id]).length;
+            const rep = nozzleItems[0];
+            const itemImgSrc = `${rep.imageBase}.jpg`;
+
+            const card = document.createElement('div');
+            card.className = `poster-card flex flex-col overflow-hidden ${allDone ? 'is-done' : ''}`;
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2 pr-2.5">
+                    <div class="poster-pill-header px-3 py-1.5 font-extrabold text-xs shadow-sm">8 - 13. Nozzle A &amp; B</div>
+                    <span class="mt-1.5 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full ${allDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${doneCount}/6</span>
+                </div>
+                <div class="px-2.5 pt-2.5 pb-1.5 flex flex-wrap items-center gap-1.5">
+                    <span class="swab-badge-green text-[10px] font-extrabold px-2 py-0.5 rounded-md">Titik Swab:</span>
+                    <span class="bg-emerald-50 border border-emerald-500 text-emerald-800 text-[10.5px] font-bold px-2 py-0.5 rounded-md">Nozzle A</span>
+                    <span class="bg-emerald-50 border border-emerald-500 text-emerald-800 text-[10.5px] font-bold px-2 py-0.5 rounded-md">Nozzle B</span>
+                </div>
+                <div class="mx-2.5 rounded-xl border border-slate-200 overflow-hidden tech-grid-bg cursor-zoom-in nz-img-area h-36 sm:h-44 flex items-center justify-center bg-white">
+                    <img src="${itemImgSrc}" data-ext-idx="0" onerror="handleItemImgError(this, '${rep.imageBase}')" alt="Nozzle A & B" class="w-full h-full object-contain p-1">
+                </div>
+                <div class="p-2.5 grid grid-cols-2 gap-1.5 mt-auto">
+                    ${nozzleItems.map(nz => {
+                        const checked = Boolean(state.checked.combi?.[nz.id]);
+                        const pc = Array.isArray(state.photos[nz.id]) ? state.photos[nz.id].length : 0;
+                        return `
+                            <div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-[10.5px] font-bold ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                                <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+                                    <input type="checkbox" data-id="${nz.id}" ${checked ? 'checked' : ''} class="nz-chk accent-emerald-600 w-3.5 h-3.5 rounded">
+                                    <span class="truncate">${nz.tubeLabel}</span>
+                                </label>
+                                <button type="button" data-id="${nz.id}" class="nz-detail text-[#0f3a60] hover:text-emerald-600 shrink-0" title="Detail & Foto Real ${nz.tubeLabel}">
+                                    <i class="fa-solid fa-camera"></i>${pc > 0 ? `<span class="ml-0.5 text-[9px] text-emerald-700">${pc}</span>` : ''}
+                                </button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            card.querySelector('.nz-img-area').addEventListener('click', (e) => {
+                const imgEl = e.currentTarget.querySelector('img');
+                openLightbox(rep, imgEl?.currentSrc || itemImgSrc, 'Gambar panduan titik swab: 8–13 Nozzle A & B.', null, rep.imageBase);
+            });
+            card.querySelectorAll('.nz-chk').forEach(chk => chk.addEventListener('change', (e) => toggleCheck(chk.dataset.id, e.target.checked)));
+            card.querySelectorAll('.nz-detail').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const found = nozzleItems.find(x => x.id === btn.dataset.id);
+                    if (found) openDetailModal(found);
+                });
+            });
+            return card;
+        }
+
+        function renderPosterMode(filtered) {
+            contentArea.innerHTML = '';
+
+            if (state.machine === 'combi') {
+                const combiSrc = state.posterUrls.combi || POSTER_FILES.combi.filename;
+                const wrap = document.createElement('div');
+                wrap.className = 'space-y-4';
+                wrap.innerHTML = `
+                    <div class="text-center py-1">
+                        <h3 class="text-xl sm:text-2xl font-black text-[#082f49] uppercase tracking-tight">Panduan Titik Swab - Mesin Combi</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">SOP Pengambilan Sampel Mikrobiologi (Swab Test) • SIG Combibloc</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border-2 border-[#1c5385] shadow-sm p-2 sm:p-3 overflow-hidden">
+                        <img src="${combiSrc}" data-cand-idx="0" onerror="handlePosterImgError(this, 'combi')" alt="Poster Mesin Combi" class="w-full h-auto max-h-[520px] object-contain rounded-xl mx-auto">
+                    </div>
+                `;
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+
+                filtered.filter(i => !i.nozzleGroup).forEach(i => grid.appendChild(createPosterCard(i)));
+                const nz = filtered.filter(i => i.nozzleGroup);
+                if (nz.length > 0) grid.appendChild(createNozzleGroupCard(nz));
+
+                wrap.appendChild(grid);
+                contentArea.appendChild(wrap);
+            } else {
+                const groups = [
+                    { key: 'Bagian Atas', posterKey: 'tetra_atas', title: 'BAGIAN ATAS (9 TITIK SWAB)', gridClass: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' },
+                    { key: 'Bagian Bawah', posterKey: 'tetra_bawah', title: 'BAGIAN BAWAH (7 TITIK SWAB)', gridClass: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' },
+                    { key: 'Lower Filling Pipe', posterKey: 'tetra_lfp', title: 'BAGIAN BAWAH - 1 KOMPONEN LOWER FILLING PIPE (5 TITIK SWAB)', gridClass: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5' }
+                ];
+                groups.forEach(g => {
+                    const gItems = filtered.filter(i => i.section === g.key);
+                    if (gItems.length === 0) return;
+                    const pSrc = state.posterUrls[g.posterKey] || POSTER_FILES[g.posterKey].filename;
+                    const wrap = document.createElement('div');
+                    wrap.className = 'space-y-4';
+                    wrap.innerHTML = `
+                        <div class="text-center py-2 border-b border-slate-300/70">
+                            <h3 class="text-lg sm:text-xl font-black text-[#082f49] uppercase tracking-tight">Panduan Titik Swab - Mesin Tetra</h3>
+                            <p class="text-xs sm:text-sm font-bold text-[#1c5385] mt-0.5">${g.title} • Tetra Pak</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border-2 border-[#1c5385] shadow-sm p-2 sm:p-3 overflow-hidden">
+                            <img src="${pSrc}" data-cand-idx="0" onerror="handlePosterImgError(this, '${g.posterKey}')" alt="Poster ${g.title}" class="w-full h-auto max-h-[520px] object-contain rounded-xl mx-auto">
+                        </div>
+                    `;
+                    const grid = document.createElement('div');
+                    grid.className = `grid ${g.gridClass} gap-4`;
+                    gItems.forEach(i => grid.appendChild(createPosterCard(i)));
+                    wrap.appendChild(grid);
+                    contentArea.appendChild(wrap);
+                });
+            }
+        }
+
+        function renderContent() {
+            const items = SWAB_DATA[state.machine].items;
+            renderPosterMode(items);
+        }
+
+        function renderApp() {
+            updateHeaderAndProgress();
+            renderContent();
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        tabCombi.addEventListener('click', () => { state.machine = 'combi'; renderApp(); });
+        tabTetra.addEventListener('click', () => { state.machine = 'tetra'; renderApp(); });
+
+        // Detail Modal Events
+        const closeDetail = () => { detailModal.classList.add('hidden'); detailModal.classList.remove('flex'); };
+        document.getElementById('btnCloseDetailModal').addEventListener('click', closeDetail);
+        document.getElementById('btnCloseDetailFooter').addEventListener('click', closeDetail);
+        detailModal.addEventListener('click', (e) => { if (e.target === detailModal) closeDetail(); });
+
+        // Reset Modal Events
+        const closeReset = () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); };
+        document.getElementById('btnResetChecklist').addEventListener('click', () => {
+            document.getElementById('resetModalDesc').textContent = `Semua tanda selesai pada ${SWAB_DATA[state.machine].name} akan dikosongkan.`;
+            resetModal.classList.remove('hidden'); resetModal.classList.add('flex');
+        });
+        document.getElementById('btnCancelReset').addEventListener('click', closeReset);
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+            state.checked[state.machine] = {}; saveCheckedState(); renderApp(); closeReset();
+        });
+        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeReset(); });
+
+        // Lightbox Events
+        document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
+        document.getElementById('btnCloseLightboxFooter').addEventListener('click', closeLightbox);
+        lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+
+        // Inisialisasi
+        renderApp();
+        preloadAllPosters();
+    </script>
+</body>
+</html>
