@@ -634,26 +634,50 @@
             const file = files?.[0];
             if (!file) return;
             try {
-                const dataUrl = await compressImageFile(file);
-                state.photos[itemId] = [dataUrl]; // Hanya simpan 1 foto (menggantikan foto sebelumnya)
-                if (savePhotosState()) {
-                    showToast(`Foto real "${label}" tersimpan!`);
-                    renderContent();
-                    if (typeof onDone === 'function') onDone();
-                }
+                await window.swabFirebaseReady;
+                await window.swabFirebase.uploadPhoto(itemId, file);
+                await loadCloudPhotos();
+                showToast(`Foto real "${label}" tersimpan ke Firebase!`);
+                renderContent();
+                if (typeof onDone === 'function') onDone();
             } catch (err) {
-                showToast(err.message || 'Gagal memproses foto.', true);
+                showToast(err.message || 'Gagal mengunggah foto ke Firebase.', true);
             }
         }
 
-        function removePhotoAtIndex(itemId, idx, label, onDone) {
-            if (!Array.isArray(state.photos[itemId])) return;
-            state.photos[itemId].splice(idx, 1);
-            if (state.photos[itemId].length === 0) delete state.photos[itemId];
-            savePhotosState();
-            showToast(`Foto "${label}" dihapus.`);
-            renderContent();
-            if (typeof onDone === 'function') onDone();
+        async function removePhotoAtIndex(itemId, idx, label, onDone) {
+            try {
+                await window.swabFirebaseReady;
+                const photoSrc = state.photos[itemId]?.[idx];
+                const photoDocument = await window.swabFirebase.getPhotoDocument(itemId);
+                const cloudIndex = (photoDocument.urls || []).indexOf(photoSrc);
+                if (cloudIndex >= 0) {
+                    await window.swabFirebase.deletePhoto(itemId, cloudIndex);
+                } else {
+                    if (!Array.isArray(state.photos[itemId])) return;
+                    state.photos[itemId].splice(idx, 1);
+                    if (state.photos[itemId].length === 0) delete state.photos[itemId];
+                    savePhotosState();
+                }
+                await loadCloudPhotos();
+                showToast(`Foto "${label}" dihapus.`);
+                renderContent();
+                if (typeof onDone === 'function') onDone();
+            } catch (err) {
+                showToast(err.message || 'Gagal menghapus foto.', true);
+            }
+        }
+
+        async function loadCloudPhotos() {
+            if (!window.swabFirebase) return;
+            await window.swabFirebaseReady;
+            const cloudPhotos = await window.swabFirebase.getAllPhotos();
+            Object.entries(cloudPhotos).forEach(([itemId, documentData]) => {
+                if (!Array.isArray(state.photos[itemId])) state.photos[itemId] = [];
+                (documentData.urls || []).forEach((url) => {
+                    if (!state.photos[itemId].includes(url)) state.photos[itemId].push(url);
+                });
+            });
         }
 
         function openLightbox(item, src, captionText, deleteIdx = null, imageBase = null) {
@@ -1008,6 +1032,9 @@
         // Inisialisasi
         renderApp();
         preloadAllPosters();
+        loadCloudPhotos()
+            .then(() => renderApp())
+            .catch((err) => showToast(err.message || 'Foto Firebase tidak dapat dimuat.', true));
     </script>
 </body>
 </html>

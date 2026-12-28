@@ -1,5 +1,8 @@
 import { initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported } from 'firebase/analytics';
+import { getAuth, signInAnonymously } from 'firebase/auth';
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyBeZ92SqzQDOjPWsdi6L2bK-7GZDyjJB40',
@@ -12,6 +15,63 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const ready = (async () => {
+  if (!auth.currentUser) await signInAnonymously(auth);
+  return true;
+})();
+
+async function getAllPhotos() {
+  await ready;
+  const snapshot = await getDocs(collection(db, 'realPhotos'));
+  const photos = {};
+  snapshot.forEach((item) => {
+    photos[item.id] = item.data();
+  });
+  return photos;
+}
+
+async function getPhotoDocument(itemId) {
+  await ready;
+  const snapshot = await getDoc(doc(db, 'realPhotos', itemId));
+  return snapshot.exists() ? snapshot.data() : { urls: [], paths: [] };
+}
+
+async function uploadPhoto(itemId, file) {
+  await ready;
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `realPhotos/${itemId}/${Date.now()}-${safeName}`;
+  const fileRef = ref(storage, path);
+  await uploadBytes(fileRef, file, { contentType: file.type || 'image/jpeg' });
+  const url = await getDownloadURL(fileRef);
+  const current = await getPhotoDocument(itemId);
+  const urls = [...(current.urls || []), url];
+  const paths = [...(current.paths || []), path];
+  await setDoc(doc(db, 'realPhotos', itemId), { urls, paths, updatedAt: new Date() });
+  return { url, path };
+}
+
+async function deletePhoto(itemId, index) {
+  await ready;
+  const current = await getPhotoDocument(itemId);
+  const urls = [...(current.urls || [])];
+  const paths = [...(current.paths || [])];
+  const path = paths[index];
+  if (path) await deleteObject(ref(storage, path)).catch(() => {});
+  urls.splice(index, 1);
+  paths.splice(index, 1);
+  if (urls.length) {
+    await setDoc(doc(db, 'realPhotos', itemId), { urls, paths, updatedAt: new Date() });
+  } else {
+    await deleteDoc(doc(db, 'realPhotos', itemId));
+  }
+}
+
+window.swabFirebaseReady = ready;
+window.swabFirebase = { getAllPhotos, getPhotoDocument, uploadPhoto, deletePhoto };
 
 isSupported()
   .then((supported) => {
